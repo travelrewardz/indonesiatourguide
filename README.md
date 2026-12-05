@@ -90,6 +90,13 @@ npm run dev          # http://localhost:3000
 
 The database is created, migrated and seeded automatically on first run — no setup step needed.
 
+### Deployment
+
+The database and uploads live on one disk, so the app must run on a host with a
+persistent volume (Fly.io, Railway, Render, a VPS) — not on a serverless platform whose
+filesystem is per-instance and ephemeral. A production `Dockerfile` is included; see
+[docs/deployment.md](docs/deployment.md) for the mount path and environment variables.
+
 ### Environment variables (all optional for local dev)
 
 | Variable | Purpose |

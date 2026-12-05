@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Self-contained server for container hosts with a persistent disk (see docs/deployment.md).
+  output: "standalone",
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "thumb.wikimedia.org" },
