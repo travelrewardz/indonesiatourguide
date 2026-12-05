@@ -119,6 +119,16 @@ export const tourSchema = z.object({
   includes: z.array(z.string().trim().max(300)).max(40).optional(),
   excludes: z.array(z.string().trim().max(300)).max(40).optional(),
   faqs: z.array(faqItem).max(30).optional(),
+  // Supplier-drawn route maps for the tour page — one colour per route.
+  routes: z.array(z.object({
+    name: z.string().trim().max(80).optional().or(z.literal("")),
+    colour: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Route colour must be a hex colour like #0e6b40"),
+    stops: z.array(z.object({
+      name: z.string().trim().min(1).max(80),
+      lat: z.coerce.number().min(-90).max(90),
+      lng: z.coerce.number().min(-180).max(180),
+    })).max(12),
+  })).max(6).optional(),
   images: z.array(z.object({
     image_url: imageUrl,
     alt_text: z.string().trim().max(200).optional().or(z.literal("")),

@@ -381,4 +381,11 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX idx_price_tiers_tour ON tour_price_tiers(tour_id, option_id, min_pax);
   `,
+
+  // ------------------------------------------------------ v3 tour route maps
+  // Supplier-drawn routes for the public tour page: a JSON array of
+  // { name, colour, stops: [{ name, lat, lng }] } — one colour per route.
+  `
+  ALTER TABLE tours ADD COLUMN routes TEXT NOT NULL DEFAULT '[]';
+  `,
 ];

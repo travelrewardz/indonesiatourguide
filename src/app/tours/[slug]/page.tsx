@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import BookingPanel from "@/components/BookingPanel";
 import JsonLd from "@/components/JsonLd";
 import TourCard from "@/components/TourCard";
+import TourRouteMap from "@/components/TourRouteMap";
+import { fallbackTourRoutes, parseTourRoutes, type TourMapRoute } from "@/data/tour-routes";
 import { all, get } from "@/lib/db";
 import { getOptions, getTourBySlug, lowestTierPrice, tourTiers } from "@/lib/pricing";
 import { listAvailability } from "@/lib/availability";
@@ -62,6 +64,16 @@ export default async function TourDetailPage({ params }: Ctx) {
   const excludes = parseJson<string[]>(tour.excludes, []);
   const highlights = parseJson<string[]>(tour.highlights, []);
   const faqs = parseJson<{ q: string; a: string }[]>(tour.faqs, []);
+  const destinationSlugs = parseJson<string[]>(tour.destinations, []).filter(Boolean);
+  const savedRoutes = parseTourRoutes(parseJson<unknown>(tour.routes, []));
+  const mapRoutes: TourMapRoute[] = savedRoutes.length
+    ? savedRoutes
+    : fallbackTourRoutes({
+        destinationSlugs,
+        lat: tour.map_lat,
+        lng: tour.map_lng,
+        label: destination?.name ?? tour.title,
+      });
 
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = listAvailability(tour, null, today, 14);
@@ -330,18 +342,16 @@ export default async function TourDetailPage({ params }: Ctx) {
             )}
 
             {/* MAP */}
-            {tour.map_lat && tour.map_lng && (
+            {mapRoutes.length > 0 && (
               <section className="mt-10">
                 <h2 className="font-display text-2xl font-medium">{tr("tour.map")}</h2>
-                <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200">
-                  <iframe
-                    title={`Map of ${tour.title}`}
-                    width="100%"
-                    height="340"
-                    loading="lazy"
-                    style={{ border: 0 }}
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${tour.map_lng - 0.08}%2C${tour.map_lat - 0.06}%2C${tour.map_lng + 0.08}%2C${tour.map_lat + 0.06}&layer=mapnik&marker=${tour.map_lat}%2C${tour.map_lng}`}
-                  />
+                <p className="mt-1 text-sm text-gray-500">
+                  {mapRoutes.length > 1
+                    ? "Every stop and route variant of this itinerary — each route in its own colour."
+                    : "The stops on this itinerary, in order."}
+                </p>
+                <div className="mt-4">
+                  <TourRouteMap routes={mapRoutes} label={tour.title} />
                 </div>
               </section>
             )}

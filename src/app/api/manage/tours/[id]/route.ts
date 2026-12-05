@@ -60,6 +60,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       includes: parse<string[]>(tour.includes, []),
       excludes: parse<string[]>(tour.excludes, []),
       faqs: parse<{ q: string; a: string }[]>(tour.faqs, []),
+      routes: parse<unknown>(tour.routes, []),
       featured: !!tour.featured,
     },
     images,

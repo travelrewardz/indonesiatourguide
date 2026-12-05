@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cx } from "@/lib/format";
 import ImageUploadField from "@/components/ImageUploadField";
+import { DESTINATION_COORDS, ROUTE_COLOURS, stopsFromDestinations } from "@/data/tour-routes";
 
 // One pax tier row. Values stay strings while editing so cleared inputs stay
 // clearable; they are coerced (and dropped when incomplete) on save.
@@ -21,6 +22,10 @@ type OptionRow = {
   is_available: boolean;
   tiers: Tier[];
 };
+
+// Route-map rows keep coordinates as strings so cleared inputs stay clearable.
+type StopDraft = { name: string; lat: string; lng: string };
+type RouteDraft = { name: string; colour: string; stops: StopDraft[] };
 
 type EditorState = {
   title: string;
@@ -54,6 +59,7 @@ type EditorState = {
   excludes: string[];
   faqs: { q: string; a: string }[];
   images: { image_url: string; alt_text: string }[];
+  routes: RouteDraft[];
   itinerary: { day: number; time: string; title: string; description: string }[];
   tiers: Tier[];
   options: OptionRow[];
@@ -78,6 +84,7 @@ const EMPTY: EditorState = {
   status: "DRAFT", featured: false, pickup_info: "",
   map_lat: "", map_lng: "", seo_title: "", seo_description: "", seo_keywords: "", supplier_id: "",
   highlights: [], includes: [], excludes: [], faqs: [], images: [{ image_url: "", alt_text: "" }],
+  routes: [],
   itinerary: [{ day: 1, time: "", title: "", description: "" }],
   tiers: [], options: [],
 };
@@ -268,6 +275,11 @@ export default function TourEditor({
             tiers: (o.tiers ?? []).map(rowTier),
           })),
           faqs: data.tour.faqs ?? [],
+          routes: (Array.isArray(t.routes) ? t.routes : []).map((r: { name?: string; colour?: string; stops?: { name: string; lat: number; lng: number }[] }) => ({
+            name: r.name ?? "",
+            colour: r.colour ?? ROUTE_COLOURS[0],
+            stops: (r.stops ?? []).map((s) => ({ name: s.name, lat: String(s.lat), lng: String(s.lng) })),
+          })),
         });
         setLoading(false);
       })
@@ -309,6 +321,15 @@ export default function TourEditor({
       images: state.images.filter((i) => i.image_url.trim()),
       itinerary: state.itinerary.filter((i) => i.title.trim()),
       tiers: cleanTiers(state.tiers),
+      routes: state.routes
+        .map((r) => ({
+          name: r.name.trim(),
+          colour: r.colour,
+          stops: r.stops
+            .filter((s) => s.name.trim() && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)))
+            .map((s) => ({ name: s.name.trim(), lat: Number(s.lat), lng: Number(s.lng) })),
+        }))
+        .filter((r) => r.stops.length > 0),
       options: state.options.map((o) => ({
         ...o,
         inclusions: o.inclusions.split("\n").map((s) => s.trim()).filter(Boolean),
@@ -345,6 +366,26 @@ export default function TourEditor({
     ]),
   ).filter((r) => r && !state.regions.includes(r)) as string[];
   const categoryChoices = Array.from(new Set([...CATEGORY_PRESETS, ...state.categories])).map((c) => ({ value: c, label: c }));
+  const missingCoordDestinations = state.destinations
+    .filter((slug) => !DESTINATION_COORDS[slug])
+    .map((slug) => destinations.find((d) => d.slug === slug)?.name ?? slug);
+
+  const setRoute = (ri: number, patch: Partial<RouteDraft>) =>
+    set("routes", state.routes.map((r, i) => (i === ri ? { ...r, ...patch } : r)));
+
+  const addRoute = () =>
+    set("routes", [
+      ...state.routes,
+      {
+        name: state.routes.length ? "" : "Main route",
+        colour: ROUTE_COLOURS[state.routes.length % ROUTE_COLOURS.length],
+        stops: stopsFromDestinations(state.destinations).map((s) => ({
+          name: s.name,
+          lat: String(s.lat),
+          lng: String(s.lng),
+        })),
+      },
+    ]);
 
   return (
     <div className="space-y-6">
@@ -456,6 +497,139 @@ export default function TourEditor({
                 addListId="te-cat-sug"
               />
             </div>
+          </section>
+
+          {/* ROUTE MAP */}
+          <section className="card p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-bold">Route map</h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  Draw the itinerary on the map shown on your public tour page. Add one route per variant — each route
+                  gets its own colour.
+                </p>
+              </div>
+              <button type="button" className="btn-outline btn-sm" onClick={addRoute}>+ Add route</button>
+            </div>
+
+            {state.routes.length === 0 && (
+              <p className="mt-4 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+                No route yet. Without one, the tour page shows a single pin at the map coordinates in the SEO section.
+              </p>
+            )}
+
+            <div className="mt-4 space-y-4">
+              {state.routes.map((route, ri) => (
+                <div key={ri} className="rounded-xl border border-gray-200 p-4">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_190px_auto]">
+                    <input
+                      className={inp}
+                      placeholder="Route name — e.g. Overland via Bromo"
+                      value={route.name}
+                      onChange={(e) => setRoute(ri, { name: e.target.value })}
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        aria-label="Route colour"
+                        className="h-10 w-12 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                        value={/^#[0-9a-f]{6}$/i.test(route.colour) ? route.colour : ROUTE_COLOURS[0]}
+                        onChange={(e) => setRoute(ri, { colour: e.target.value })}
+                      />
+                      <input
+                        className={`${inp} font-mono`}
+                        value={route.colour}
+                        maxLength={7}
+                        aria-label="Route colour hex"
+                        onChange={(e) => setRoute(ri, { colour: e.target.value })}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="self-center text-sm text-red-600 hover:underline"
+                      onClick={() => set("routes", state.routes.filter((_, i) => i !== ri))}
+                    >
+                      Remove route
+                    </button>
+                  </div>
+
+                  <div className="mt-3 space-y-2">
+                    {route.stops.map((stop, si) => (
+                      <div key={si} className="grid gap-2 sm:grid-cols-[1fr_110px_110px_auto]">
+                        <input
+                          className={inp}
+                          placeholder="Stop name *"
+                          value={stop.name}
+                          onChange={(e) =>
+                            setRoute(ri, {
+                              stops: route.stops.map((s, j) => (j === si ? { ...s, name: e.target.value } : s)),
+                            })
+                          }
+                        />
+                        <input
+                          className={inp}
+                          placeholder="Latitude"
+                          value={stop.lat}
+                          onChange={(e) =>
+                            setRoute(ri, {
+                              stops: route.stops.map((s, j) => (j === si ? { ...s, lat: e.target.value } : s)),
+                            })
+                          }
+                        />
+                        <input
+                          className={inp}
+                          placeholder="Longitude"
+                          value={stop.lng}
+                          onChange={(e) =>
+                            setRoute(ri, {
+                              stops: route.stops.map((s, j) => (j === si ? { ...s, lng: e.target.value } : s)),
+                            })
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="self-center text-sm text-red-600 hover:underline"
+                          onClick={() => setRoute(ri, { stops: route.stops.filter((_, j) => j !== si) })}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn-outline btn-sm"
+                      onClick={() => setRoute(ri, { stops: [...route.stops, { name: "", lat: "", lng: "" }] })}
+                    >
+                      + Add stop
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-ghost btn-sm"
+                      onClick={() => {
+                        const existing = new Set(route.stops.map((s) => s.name.trim().toLowerCase()));
+                        const extra = stopsFromDestinations(state.destinations)
+                          .filter((s) => !existing.has(s.name.toLowerCase()))
+                          .map((s) => ({ name: s.name, lat: String(s.lat), lng: String(s.lng) }));
+                        if (extra.length) setRoute(ri, { stops: [...route.stops, ...extra] });
+                      }}
+                    >
+                      Use selected destinations
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs text-gray-500">
+              Coordinates are decimal degrees (e.g. Bromo: -7.9425, 112.953). A route appears on the tour page once it
+              has at least one valid stop.
+              {missingCoordDestinations.length > 0 && (
+                <> No built-in coordinates for {missingCoordDestinations.join(", ")} — add those stops by hand.</>
+              )}
+            </p>
           </section>
 
           {/* SEO */}
