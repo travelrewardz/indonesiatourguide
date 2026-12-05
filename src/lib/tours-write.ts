@@ -35,7 +35,13 @@ export async function saveTour(
   opts: { tourId?: string; supplierId?: string | null; allowSupplierChoice?: boolean },
 ): Promise<{ ok: true; id: string; slug: string } | { ok: false; error: string }> {
   const parsed = tourSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid tour data" };
+  if (!parsed.success) {
+    // Name the offending field so a rejected save is diagnosable in the editor.
+    const issue = parsed.error.issues[0];
+    if (!issue) return { ok: false, error: "Invalid tour data" };
+    const where = issue.path.length ? `${issue.path.join(".")}: ` : "";
+    return { ok: false, error: `${where}${issue.message}` };
+  }
   const d = parsed.data;
 
   let slug = d.slug ? slugify(d.slug) : slugify(d.title);

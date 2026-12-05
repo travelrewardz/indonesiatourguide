@@ -267,9 +267,10 @@ export default function TourEditor({
           images: data.images.length ? data.images.map((i: { image_url: string; alt_text: string | null }) => ({ image_url: i.image_url, alt_text: i.alt_text ?? "" })) : [{ image_url: "", alt_text: "" }],
           itinerary: data.itinerary.length ? data.itinerary.map((i: { day: number; time: string | null; title: string; description: string | null }) => ({ day: i.day, time: i.time ?? "", title: i.title, description: i.description ?? "" })) : [{ day: 1, time: "", title: "", description: "" }],
           tiers: (data.tiers ?? []).map(rowTier),
-          options: data.options.map((o: { description: string | null; tiers?: TierRow[] } & Omit<OptionRow, "description" | "tiers">) => ({
+          options: data.options.map((o: { description: string | null; duration_text?: string | null; tiers?: TierRow[] } & Omit<OptionRow, "description" | "duration_text" | "tiers">) => ({
             ...o,
             description: o.description ?? "",
+            duration_text: o.duration_text ?? "",
             inclusions: Array.isArray(o.inclusions) ? o.inclusions.join("\n") : "",
             exclusions: Array.isArray(o.exclusions) ? o.exclusions.join("\n") : "",
             tiers: (o.tiers ?? []).map(rowTier),
