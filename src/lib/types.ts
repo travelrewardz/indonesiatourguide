@@ -106,7 +106,6 @@ export type Tour = {
   faqs: string; // JSON array of {q,a}
   map_lat: number | null;
   map_lng: number | null;
-  routes: string; // JSON array of { name, colour, stops: [{ name, lat, lng }] }
   seo_title: string | null;
   seo_description: string | null;
   seo_keywords: string | null;

@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
-import RouteMap from "@/components/RouteMap";
 import { publishedDestinations } from "@/lib/queries";
 import { buildMetadata, breadcrumbLd } from "@/lib/seo";
 import { all } from "@/lib/db";
@@ -35,24 +34,6 @@ export default function DestinationsPage() {
           </p>
         </div>
       </div>
-
-      <section className="border-b border-gray-100 bg-white py-14">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl font-medium sm:text-4xl">Suggested routes</h2>
-              <p className="mt-2 max-w-2xl text-gray-600">
-                Four ways across the archipelago — every destination in a different colour, so you can see the
-                shape of each journey at a glance.
-              </p>
-            </div>
-            <Link href="/contact?type=tailor_made" className="btn-outline">Plan a custom route</Link>
-          </div>
-          <div className="mt-8">
-            <RouteMap />
-          </div>
-        </div>
-      </section>
 
       <div className="container-x py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

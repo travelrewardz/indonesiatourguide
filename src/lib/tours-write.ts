@@ -1,7 +1,6 @@
 import { get, run, newId, nowIso, tx } from "./db";
 import { slugify } from "./format";
 import { tourSchema } from "./validation";
-import type { TourMapRoute } from "@/data/tour-routes";
 import type { z } from "zod";
 
 type TierInput = { label?: string; min_pax: number; max_pax?: number | null; price: number };
@@ -72,7 +71,6 @@ export async function saveTour(
         pickup_info: string | null;
         map_lat: number | null;
         map_lng: number | null;
-        routes: string;
         seo_title: string | null;
         seo_description: string | null;
         seo_keywords: string | null;
@@ -167,7 +165,6 @@ export async function saveTour(
       faqs: JSON.stringify(d.faqs ?? parseJson<{ q: string; a: string }[]>(existing?.faqs, [])),
       map_lat: d.map_lat !== undefined ? d.map_lat : existing?.map_lat ?? null,
       map_lng: d.map_lng !== undefined ? d.map_lng : existing?.map_lng ?? null,
-      routes: JSON.stringify(d.routes ?? parseJson<TourMapRoute[]>(existing?.routes, [])),
       seo_title: keep(d.seo_title, existing?.seo_title),
       seo_description: keep(d.seo_description, existing?.seo_description),
       seo_keywords: keep(d.seo_keywords, existing?.seo_keywords),
@@ -181,14 +178,14 @@ export async function saveTour(
           duration_days = ?, duration_text = ?, category = ?, difficulty = ?, min_pax = ?, max_pax = ?, base_price = ?,
           sale_price = ?, currency = ?, agent_price = ?, agent_discount_pct = ?, supplier_id = ?, status = ?, featured = ?,
           highlights = ?, includes = ?, excludes = ?, pickup_info = ?, faqs = ?, map_lat = ?, map_lng = ?,
-          routes = ?, seo_title = ?, seo_description = ?, seo_keywords = ?, updated_at = ? WHERE id = ?`,
+          seo_title = ?, seo_description = ?, seo_keywords = ?, updated_at = ? WHERE id = ?`,
         fields.title, fields.slug, fields.short_description, fields.full_description, fields.destination_id,
         fields.destinations, fields.regions, fields.categories, fields.region,
         fields.duration_days, fields.duration_text, fields.category, fields.difficulty, fields.min_pax,
         fields.max_pax, fields.base_price, fields.sale_price, fields.currency, fields.agent_price,
         fields.agent_discount_pct, fields.supplier_id, fields.status, fields.featured, fields.highlights,
         fields.includes, fields.excludes, fields.pickup_info, fields.faqs, fields.map_lat, fields.map_lng,
-        fields.routes, fields.seo_title, fields.seo_description, fields.seo_keywords, fields.updated_at,
+        fields.seo_title, fields.seo_description, fields.seo_keywords, fields.updated_at,
         opts.tourId,
       );
     } else {
@@ -197,16 +194,16 @@ export async function saveTour(
         `INSERT INTO tours (id, title, slug, short_description, full_description, destination_id, destinations,
           regions, categories, region, duration_days, duration_text, category, difficulty, min_pax, max_pax,
           base_price, sale_price, currency, agent_price, agent_discount_pct, supplier_id, rating, review_count,
-          status, featured, highlights, includes, excludes, pickup_info, faqs, map_lat, map_lng, routes, seo_title,
+          status, featured, highlights, includes, excludes, pickup_info, faqs, map_lat, map_lng, seo_title,
           seo_description, seo_keywords, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         tourId, fields.title, fields.slug, fields.short_description, fields.full_description, fields.destination_id,
         fields.destinations, fields.regions, fields.categories, fields.region,
         fields.duration_days, fields.duration_text, fields.category, fields.difficulty, fields.min_pax,
         fields.max_pax, fields.base_price, fields.sale_price, fields.currency, fields.agent_price,
         fields.agent_discount_pct, fields.supplier_id, fields.status, fields.featured, fields.highlights,
         fields.includes, fields.excludes, fields.pickup_info, fields.faqs, fields.map_lat, fields.map_lng,
-        fields.routes, fields.seo_title, fields.seo_description, fields.seo_keywords, now, now,
+        fields.seo_title, fields.seo_description, fields.seo_keywords, now, now,
       );
     }
 
