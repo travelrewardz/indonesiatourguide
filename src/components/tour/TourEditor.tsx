@@ -548,8 +548,8 @@ export default function TourEditor({
                       onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, day: e.target.value } : x)))} />
                   </div>
                   <div>
-                    <label className="label" htmlFor={`te-it-meals-${i}`}>Meals</label>
-                    <input id={`te-it-meals-${i}`} className={inp} placeholder="Breakfast, Lunch, Dinner" value={item.time}
+                    <label className="label" htmlFor={`te-it-meals-${i}`}>Remarks</label>
+                    <input id={`te-it-meals-${i}`} className={inp} placeholder="By car, Ticket Include, Lunch, Etc" value={item.time}
                       onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)))} />
                   </div>
                   <div className="space-y-2">
