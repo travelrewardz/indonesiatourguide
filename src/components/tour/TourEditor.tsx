@@ -546,13 +546,11 @@ export default function TourEditor({
                     <label className="label" htmlFor={`te-it-day-${i}`}>Day or hours</label>
                     <input id={`te-it-day-${i}`} className={inp} placeholder="Day 1 or 08:00" value={item.day}
                       onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, day: e.target.value } : x)))} />
-                    <span className="mt-1 block text-[11px] leading-4 text-gray-400">Day 1 or 08:00</span>
                   </div>
                   <div>
                     <label className="label" htmlFor={`te-it-meals-${i}`}>Meals</label>
                     <input id={`te-it-meals-${i}`} className={inp} placeholder="Breakfast, Lunch, Dinner" value={item.time}
                       onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)))} />
-                    <span className="mt-1 block text-[11px] leading-4 text-gray-400">Breakfast, Lunch, Dinner</span>
                   </div>
                   <div className="space-y-2">
                     <input className={inp} placeholder="Step title *" value={item.title}
