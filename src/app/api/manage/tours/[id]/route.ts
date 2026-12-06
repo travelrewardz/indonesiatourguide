@@ -26,7 +26,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   const images = all<{ image_url: string; alt_text: string | null }>(
     "SELECT image_url, alt_text FROM tour_images WHERE tour_id = ? ORDER BY sort_order", id,
   );
-  const itinerary = all<{ day: number; time: string | null; title: string; description: string | null }>(
+  const itinerary = all<{ day: string | number; time: string | null; title: string; description: string | null }>(
     "SELECT day, time, title, description FROM tour_itinerary WHERE tour_id = ? ORDER BY sort_order", id,
   );
   const options = all<{

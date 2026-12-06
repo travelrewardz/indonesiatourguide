@@ -59,6 +59,12 @@ export function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
+/** Itinerary step label: legacy numeric days read "Day 3"; free text ("3 hours") stays as typed. */
+export function dayLabel(day: string | number): string {
+  const value = String(day ?? "").trim();
+  return /^\d+$/.test(value) ? `Day ${value}` : value;
+}
+
 export function slugify(s: string): string {
   return s
     .toLowerCase()

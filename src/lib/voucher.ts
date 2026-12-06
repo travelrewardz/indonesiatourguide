@@ -9,7 +9,7 @@ export type VoucherData = {
   option: TourOption | null;
   customer: User | null;
   supplier: { company_name: string; phone: string | null; email: string } | null;
-  itinerary: { day: number; time?: string; title: string; description?: string }[];
+  itinerary: { day: string | number; time?: string; title: string; description?: string }[];
   includes: string[];
   qrDataUrl: string;
   emergencyPhone: string;
@@ -29,7 +29,7 @@ export async function getVoucher(bookingNumber: string): Promise<VoucherData | n
     ? get<Supplier>("SELECT * FROM suppliers WHERE id = ?", tour.supplier_id) ?? null
     : null;
   const itinerary = parseItinerary(
-    all<{ day: number; time: string | null; title: string; description: string | null }>(
+    all<{ day: string | number; time: string | null; title: string; description: string | null }>(
       "SELECT day, time, title, description FROM tour_itinerary WHERE tour_id = ? ORDER BY sort_order, day",
       tour.id,
     ),

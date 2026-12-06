@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { all, get } from "@/lib/db";
-import { fmtDate } from "@/lib/format";
+import { dayLabel, fmtDate } from "@/lib/format";
 import { displayMoney } from "@/lib/currency";
 import { getDisplayCurrency } from "@/lib/prefs";
 import { cancelBookingFormAction, submitReviewAction } from "@/lib/actions";
@@ -34,7 +34,7 @@ export default async function BookingDetailPage({ params }: Ctx) {
   const images = all<{ image_url: string }>("SELECT image_url FROM tour_images WHERE tour_id = ? ORDER BY sort_order LIMIT 1", tour.id);
   const supplier = tour.supplier_id ? get<Supplier>("SELECT * FROM suppliers WHERE id = ?", tour.supplier_id) : null;
   const payment = get<Payment>("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC LIMIT 1", booking.id);
-  const itinerary = all<{ day: number; time: string | null; title: string; description: string | null }>(
+  const itinerary = all<{ day: string | number; time: string | null; title: string; description: string | null }>(
     "SELECT day, time, title, description FROM tour_itinerary WHERE tour_id = ? ORDER BY sort_order, day", tour.id,
   );
   const myReview = get<Review>("SELECT * FROM reviews WHERE booking_id = ?", booking.id);
@@ -127,7 +127,7 @@ export default async function BookingDetailPage({ params }: Ctx) {
             <ol className="mt-3 space-y-3">
               {itinerary.map((item) => (
                 <li key={`${item.day}-${item.title}`} className="flex gap-3 text-sm">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{item.day}</span>
+                  <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{dayLabel(item.day)}</span>
                   <div>
                     <div className="font-semibold">{item.title} {item.time && <span className="ml-1 font-normal text-gray-400">· {item.time}</span>}</div>
                     <div className="text-gray-600">{item.description}</div>

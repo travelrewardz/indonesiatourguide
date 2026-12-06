@@ -12,7 +12,7 @@ import { destinationBySlug, similarTours, tourImages, tourReviews, setting } fro
 import { getDisplayCurrency, getLocale } from "@/lib/prefs";
 import { buildMetadata, breadcrumbLd, tourLd, absoluteUrl } from "@/lib/seo";
 import { displayMoney } from "@/lib/currency";
-import { fmtDate } from "@/lib/format";
+import { dayLabel, fmtDate } from "@/lib/format";
 import { whatsappLink } from "@/lib/booking";
 import { t } from "@/lib/i18n";
 import type { TourItineraryItem } from "@/lib/types";
@@ -171,8 +171,8 @@ export default async function TourDetailPage({ params }: Ctx) {
                   {itinerary.map((item, i) => (
                     <li key={item.id} className="relative flex gap-4">
                       <div className="flex flex-col items-center">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">
-                          {item.day}
+                        <span className="grid h-9 min-w-9 shrink-0 place-items-center rounded-full bg-brand-600 px-2 text-xs font-bold text-white">
+                          {dayLabel(item.day)}
                         </span>
                         {i < itinerary.length - 1 && <span className="mt-1 w-px flex-1 bg-gray-200" />}
                       </div>

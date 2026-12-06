@@ -124,7 +124,8 @@ export const tourSchema = z.object({
     alt_text: z.string().trim().max(200).optional().or(z.literal("")),
   })).max(12).optional(),
   itinerary: z.array(z.object({
-    day: z.coerce.number().int().min(1).max(60),
+    // Free text so a step can be "Day 1", "3 hours" and similar.
+    day: z.coerce.string().trim().min(1).max(60),
     time: z.string().trim().max(40).optional().or(z.literal("")),
     title: z.string().trim().min(2).max(200),
     description: z.string().trim().max(2000).optional().or(z.literal("")),

@@ -54,7 +54,7 @@ type EditorState = {
   excludes: string[];
   faqs: { q: string; a: string }[];
   images: { image_url: string; alt_text: string }[];
-  itinerary: { day: number; time: string; title: string; description: string }[];
+  itinerary: { day: string; time: string; title: string; description: string }[];
   tiers: Tier[];
   options: OptionRow[];
 };
@@ -78,7 +78,7 @@ const EMPTY: EditorState = {
   status: "DRAFT", featured: false, pickup_info: "",
   map_lat: "", map_lng: "", seo_title: "", seo_description: "", seo_keywords: "", supplier_id: "",
   highlights: [], includes: [], excludes: [], faqs: [], images: [{ image_url: "", alt_text: "" }],
-  itinerary: [{ day: 1, time: "", title: "", description: "" }],
+  itinerary: [{ day: "1", time: "", title: "", description: "" }],
   tiers: [], options: [],
 };
 
@@ -258,7 +258,7 @@ export default function TourEditor({
           map_lat: t.map_lat == null ? "" : String(t.map_lat),
           map_lng: t.map_lng == null ? "" : String(t.map_lng),
           images: data.images.length ? data.images.map((i: { image_url: string; alt_text: string | null }) => ({ image_url: i.image_url, alt_text: i.alt_text ?? "" })) : [{ image_url: "", alt_text: "" }],
-          itinerary: data.itinerary.length ? data.itinerary.map((i: { day: number; time: string | null; title: string; description: string | null }) => ({ day: i.day, time: i.time ?? "", title: i.title, description: i.description ?? "" })) : [{ day: 1, time: "", title: "", description: "" }],
+          itinerary: data.itinerary.length ? data.itinerary.map((i: { day: string | number; time: string | null; title: string; description: string | null }) => ({ day: String(i.day ?? ""), time: i.time ?? "", title: i.title, description: i.description ?? "" })) : [{ day: "1", time: "", title: "", description: "" }],
           tiers: (data.tiers ?? []).map(rowTier),
           options: data.options.map((o: { description: string | null; duration_text?: string | null; tiers?: TierRow[] } & Omit<OptionRow, "description" | "duration_text" | "tiers">) => ({
             ...o,
@@ -308,7 +308,9 @@ export default function TourEditor({
       map_lng: state.map_lng === "" ? null : Number(state.map_lng),
       status: publish ? "PUBLISHED" : state.status,
       images: state.images.filter((i) => i.image_url.trim()),
-      itinerary: state.itinerary.filter((i) => i.title.trim()),
+      itinerary: state.itinerary
+        .filter((i) => i.title.trim())
+        .map((i, idx) => ({ ...i, day: i.day.trim() || String(idx + 1) })),
       tiers: cleanTiers(state.tiers),
       options: state.options.map((o) => ({
         ...o,
@@ -533,17 +535,25 @@ export default function TourEditor({
             <div className="flex items-center justify-between">
               <h2 className="font-bold">Itinerary</h2>
               <button type="button" className="btn-outline btn-sm"
-                onClick={() => set("itinerary", [...state.itinerary, { day: state.itinerary.length + 1, time: "", title: "", description: "" }])}>
+                onClick={() => set("itinerary", [...state.itinerary, { day: String(state.itinerary.length + 1), time: "", title: "", description: "" }])}>
                 + Add step
               </button>
             </div>
             <div className="mt-4 space-y-3">
               {state.itinerary.map((item, i) => (
-                <div key={i} className="grid gap-3 sm:grid-cols-[70px_100px_1fr_auto]">
-                  <input type="number" min={1} className={num} value={item.day}
-                    onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, day: Number(e.target.value) } : x)))} />
-                  <input className={inp} placeholder="08:00" value={item.time}
-                    onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)))} />
+                <div key={i} className="grid gap-3 sm:grid-cols-[minmax(0,170px)_minmax(0,190px)_1fr_auto]">
+                  <div>
+                    <label className="label" htmlFor={`te-it-day-${i}`}>Day or hours</label>
+                    <input id={`te-it-day-${i}`} className={inp} placeholder="Day 1 or 08:00" value={item.day}
+                      onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, day: e.target.value } : x)))} />
+                    <span className="mt-1 block text-[11px] leading-4 text-gray-400">Day 1 or 08:00</span>
+                  </div>
+                  <div>
+                    <label className="label" htmlFor={`te-it-meals-${i}`}>Meals</label>
+                    <input id={`te-it-meals-${i}`} className={inp} placeholder="Breakfast, Lunch, Dinner" value={item.time}
+                      onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)))} />
+                    <span className="mt-1 block text-[11px] leading-4 text-gray-400">Breakfast, Lunch, Dinner</span>
+                  </div>
                   <div className="space-y-2">
                     <input className={inp} placeholder="Step title *" value={item.title}
                       onChange={(e) => set("itinerary", state.itinerary.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />

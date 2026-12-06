@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { get } from "@/lib/db";
 import { getVoucher } from "@/lib/voucher";
-import { fmtDate, fmtDateTime } from "@/lib/format";
+import { dayLabel, fmtDate, fmtDateTime } from "@/lib/format";
 import PrintButton from "@/components/PrintButton";
 import type { Booking, User } from "@/lib/types";
 
@@ -100,7 +100,7 @@ export default async function VoucherPage({ params }: { params: Promise<{ number
             <ul className="mt-2 space-y-1.5 text-sm">
               {v.itinerary.slice(0, 8).map((item) => (
                 <li key={`${item.day}-${item.title}`} className="flex gap-3">
-                  <span className="w-14 shrink-0 font-semibold text-brand-700">Day {item.day}</span>
+                  <span className="w-14 shrink-0 font-semibold text-brand-700">{dayLabel(item.day)}</span>
                   <span>{item.title}{item.time ? ` (${item.time})` : ""}</span>
                 </li>
               ))}

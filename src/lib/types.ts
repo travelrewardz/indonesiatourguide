@@ -124,7 +124,7 @@ export type TourImage = {
 export type TourItineraryItem = {
   id: string;
   tour_id: string;
-  day: number;
+  day: string | number;
   time: string | null;
   title: string;
   description: string | null;
